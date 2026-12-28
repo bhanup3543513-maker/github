@@ -5,6 +5,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const multer = require("multer");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
@@ -26,11 +27,18 @@ if (!fs.existsSync(uploadDir)) {
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+app.set("trust proxy", 1);
+
 app.use(session({
     name: "scholarship.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        collectionName: "sessions",
+        ttl: 30 * 60
+    }),
     cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
